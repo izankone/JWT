@@ -35,6 +35,20 @@ CREATE TABLE Combo (
     Descuento DECIMAL(10, 2) NOT NULL CHECK (Descuento >= 0)
 );
 
+CREATE TABLE Usuario (
+    Id INT IDENTITY(1,1) PRIMARY KEY,
+    Nombre NVARCHAR(100),
+    Email NVARCHAR(100) UNIQUE,
+    Password NVARCHAR(100),
+    Rol NVARCHAR(50)
+);
+
+INSERT INTO Usuario (Nombre, Email, Password, Rol)
+VALUES ('Dueño Pepe', 'admin@restaurante.com', 'admin123', 'Admin');
+
+INSERT INTO Usuario (Nombre, Email, Password, Rol)
+VALUES ('Camarero Juan', 'juan@restaurante.com', '1234', 'Camarero');
+
 INSERT INTO PlatoPrincipal (Nombre, Precio, Ingredientes)
 VALUES 
 ('Plato combinado', 12.50, 'Pollo, patatas, tomate'),
@@ -65,5 +79,3 @@ FROM PlatoPrincipal
 ORDER BY Precio ASC;
 
 SELECT DISTINCT Nombre, Precio FROM PlatoPrincipal;
-
-

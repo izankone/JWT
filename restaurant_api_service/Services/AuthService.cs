@@ -1,19 +1,19 @@
 using Microsoft.Extensions.Configuration;
 using Microsoft.IdentityModel.Tokens;
-using PetPalApp.Domain.DTO;
+using RestauranteAPI.DTO;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
 using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
-namespace PetPalApp.Business.Services
-{
-    public class AuthService(IConfiguration config, IRepositoryGeneric<User> userRepository) : IAuthService
-    {
-        private readonly IConfiguration _config = config;
-        private readonly IRepositoryGeneric<User> _userRepository = userRepository; // Usando tu repositorio
-        private X509Certificate2 securityKey;
 
+namespace RestauranteAPI.Services
+{
+   public class AuthService(IConfiguration config, IRepositoryGeneric<User> userRepository) : IAuthService
+{
+    private readonly IConfiguration _config = config;
+    private readonly IRepositoryGeneric<User> _userRepository = userRepository;
+    
         public User Authenticate(UserLoginDTO login)
         {
             // Busca al usuario por email (esto es un ejemplo, ajusta a tu lógica de repositorio)
@@ -23,11 +23,13 @@ namespace PetPalApp.Business.Services
             return user;
         }
 
-        public string GenerateToken(User user)
-        {
-            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT:Key"]));
-            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
-
+     public string GenerateToken(User user)
+{
+        // 1. Usas la clave de tu appsettings
+        var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT:Key"]));
+    
+        // 2. IMPORTANTE: Cambia 'securityKey' por 'key' aquí
+        var credentials = new SigningCredentials(key, SecurityAlgorithms.HmacSha256);
             var claims = new[]
             {
                 new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
@@ -47,8 +49,7 @@ namespace PetPalApp.Business.Services
         }
     }
 
-    internal interface IRepositoryGeneric<T>
-    {
-        object GetAllEntities();
+    public interface IRepositoryGeneric<T>    {
+        IEnumerable<T> GetAllEntities();
     }
 }

@@ -1,6 +1,6 @@
 using RestauranteAPI.DTO;
 
-namespace PetPalApp.Business.Services
+namespace RestauranteAPI.Services
 {
     public interface IAuthService
     {

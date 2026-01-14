@@ -1,99 +1,93 @@
-using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.IdentityModel.Tokens;
-using Microsoft.OpenApi.Models;
 using RestauranteAPI.Repositories;
 using RestauranteAPI.Services;
-using PetPalApp.Business.Interfaces; 
-using PetPalApp.Business.Services;
-using PetPalApp.Domain.Entities; // Asegúrate de que este namespace apunte a tu clase User
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
+using System.Text;
+using Microsoft.OpenApi.Models;
 
 var builder = WebApplication.CreateBuilder(args);
-var connectionString = builder.Configuration.GetConnectionString("RestauranteDB");
 
-// --- 1. REGISTRO DE SERVICIOS ---
-
-builder.Services.AddControllers();
-builder.Services.AddEndpointsApiExplorer();
-
-builder.Services.AddSwaggerGen(c =>
-{
-    c.SwaggerDoc("v1", new OpenApiInfo { Title = "PetPal API", Version = "v1" });
-
-    c.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
-    {
-        Description = "JWT Authorization header usando el esquema Bearer. Ejemplo: 'Bearer 12345abcdef'",
-        Name = "Authorization",
-        In = ParameterLocation.Header,
-        Type = SecuritySchemeType.ApiKey,
-        Scheme = "Bearer"
-    });
-
-    c.AddSecurityRequirement(new OpenApiSecurityRequirement
-    {
-        {
-            new OpenApiSecurityScheme
-            {
-                Reference = new OpenApiReference { Type = ReferenceType.SecurityScheme, Id = "Bearer" }
-            },
-            new string[] {}
-        }
-    });
-});
+// --- 1. REGISTRO DE SERVICIOS (Todos deben ir juntos aquí) ---
 
 builder.Services.AddScoped<IPlatoPrincipalRepository, PlatoPrincipalRepository>();
 builder.Services.AddScoped<IPostreRepository, PostreRepository>();
 builder.Services.AddScoped<IBebidaRepository, BebidaRepository>();
 builder.Services.AddScoped<IComboRepository, ComboRepository>();
+
+// MANTENEMOS TU REPOSITORIO DE USUARIO (La declaración de la clase se mueve al final)
+builder.Services.AddScoped<UsuarioRepository, UsuarioRepository>();
+
+// AHORA ESTOS YA NO SALDRÁN EN ROJO
 builder.Services.AddScoped<IPlatoPrincipalService, PlatoPrincipalService>();
-builder.Services.AddScoped<IAuthService, AuthService>();
+builder.Services.AddScoped<IAuthService, AuthService>(); 
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(options => {
-       options.TokenValidationParameters = new TokenValidationParameters {
-         ValidateIssuer = true,
-         ValidateAudience = true,
-         ValidateLifetime = true,
-         ValidateIssuerSigningKey = true,
-         ValidIssuer = builder.Configuration["JWT:Issuer"],
-         ValidAudience = builder.Configuration["JWT:Audience"],
-         IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:Key"]))
-       };
-    });
+builder.Services.AddControllers();
 
-// --- 2. CONSTRUCCIÓN DE LA APP ---
+// --- 2. CONFIGURACIÓN DE AUTENTICACIÓN ---
+
+builder.Services.AddAuthentication(options =>
+{
+    options.DefaultAuthenticateScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultChallengeScheme = JwtBearerDefaults.AuthenticationScheme;
+    options.DefaultScheme = JwtBearerDefaults.AuthenticationScheme;
+})
+.AddJwtBearer(options =>
+{
+    options.SaveToken = true;
+    options.RequireHttpsMetadata = false; 
+    options.TokenValidationParameters = new TokenValidationParameters
+    {
+        ValidateIssuer = true,
+        ValidateAudience = true,
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        ValidIssuer = builder.Configuration["JWT:ValidIssuer"],
+        ValidAudience = builder.Configuration["JWT:ValidAudience"],
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["JWT:SecretKey"]))
+    };
+});
+
+// --- 3. CONFIGURACIÓN DE SWAGGER ---
+
+builder.Services.AddSwaggerGen(c =>
+{
+    c.SwaggerDoc("v1", new OpenApiInfo { Title = "RestauranteAPI", Version = "v1" });
+
+    var securityScheme = new OpenApiSecurityScheme
+    {
+        Name = "Authorization",
+        Type = SecuritySchemeType.Http,
+        Scheme = "bearer",
+        BearerFormat = "JWT",
+        In = ParameterLocation.Header,
+        Description = "JWT Authorization header using the Bearer scheme.",
+    };
+
+    c.AddSecurityDefinition("Bearer", securityScheme);
+
+    var securityRequirement = new OpenApiSecurityRequirement
+    {
+        {
+            new OpenApiSecurityScheme
+            {
+                Reference = new OpenApiReference
+                {
+                    Type = ReferenceType.SecurityScheme,
+                    Id = "Bearer"
+                }
+            },
+            new string[] {}
+        }
+    };
+
+    c.AddSecurityRequirement(securityRequirement);
+});
+
+builder.Services.AddEndpointsApiExplorer();
 
 var app = builder.Build();
 
-// --- NUEVO: SECCIÓN DE SEEDING (Punto 13) ---
-using (var scope = app.Services.CreateScope())
-{
-    var services = scope.ServiceProvider;
-    try
-    {
-        // IMPORTANTE: Asegúrate de que 'RestauranteContext' sea el nombre de tu clase DBContext
-        var context = services.GetRequiredService<RestauranteContext>(); 
-        
-        if (!context.Users.Any())
-        {
-            context.Users.Add(new User 
-            { 
-                UserName = "admin", 
-                Email = "admin@petpal.com", 
-                Password = "admin123", // Contraseña inicial de desarrollo
-                Role = "Admin" 
-            });
-            context.SaveChanges();
-            Console.WriteLine("Seed: Usuario administrador creado con éxito.");
-        }
-    }
-    catch (Exception ex)
-    {
-        Console.WriteLine("Error al crear el seed: " + ex.Message);
-    }
-}
-
-// --- 3. MIDDLEWARES ---
+// --- 4. MIDDLEWARES ---
 
 if (app.Environment.IsDevelopment())
 {
@@ -102,10 +96,15 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
-
-app.UseAuthentication(); // 1º ¿Quién eres?
-app.UseAuthorization();  // 2º ¿Qué puedes hacer?
-
+app.UseAuthentication(); 
+app.UseAuthorization();  
 app.MapControllers();
 
 app.Run();
+
+// --- 5. DECLARACIÓN DE CLASES (Siempre al final del archivo) ---
+
+internal class UsuarioRepository
+{
+    // Tu lógica aquí
+}

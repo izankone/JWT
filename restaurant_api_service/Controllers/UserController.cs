@@ -1,26 +1,29 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using RestauranteAPI.Services;
 
-[Authorize] // Requiere token para todo el controlador
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
-public class UserController : ControllerBase
+public class UserController(IRepositoryGeneric<User> userRepository) : ControllerBase
 {
+    private readonly IRepositoryGeneric<User> _userRepository = userRepository;
+
     [HttpGet]
-    [Authorize(Roles = "Admin")] // Solo el Admin puede ver todos los usuarios
+    [Authorize(Roles = "Admin")]
     public IActionResult GetAll() 
     { 
-        /* ... */ 
+        var users = _userRepository.GetAllEntities();
+        return Ok(users); // CORRECCIÓN: Ahora devuelve un valor
     }
 
     [HttpDelete("{id}")]
     public IActionResult DeleteUser(int id)
     {
-        // Ejemplo de CheckAccessToResource (punto 10 de tu guía)
         var currentUserId = User.FindFirst(System.Security.Claims.ClaimTypes.NameIdentifier)?.Value;
         
         if (currentUserId != id.ToString() && !User.IsInRole("Admin"))
-            return Forbid("No puedes borrar a otro usuario si no eres Admin");
+            return Forbid("No tienes permiso");
 
         return Ok("Borrado");
     }

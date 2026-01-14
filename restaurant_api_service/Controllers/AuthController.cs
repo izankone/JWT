@@ -1,5 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
-using PetPalApp.Business.Services;
+using RestauranteAPI.Services;
 using RestauranteAPI.DTO;
 
 namespace PetPalApp.API.Controllers
