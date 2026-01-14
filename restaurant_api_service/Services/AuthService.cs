@@ -1,0 +1,53 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.IdentityModel.Tokens;
+using PetPalApp.Domain.DTO;
+using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
+using System.Text;
+
+namespace PetPalApp.Business.Services
+{
+    public class AuthService : IAuthService
+    {
+        private readonly IConfiguration _config;
+        private readonly IRepositoryGeneric<User> _userRepository; // Usando tu repositorio
+
+        public AuthService(IConfiguration config, IRepositoryGeneric<User> userRepository)
+        {
+            _config = config;
+            _userRepository = userRepository;
+        }
+
+        public User Authenticate(UserLoginDTO login)
+        {
+            // Busca al usuario por email (esto es un ejemplo, ajusta a tu lógica de repositorio)
+            var user = _userRepository.GetAllEntities()
+                .FirstOrDefault(u => u.Email == login.Email && u.Password == login.Password); 
+            
+            return user;
+        }
+
+        public string GenerateToken(User user)
+        {
+            var key = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(_config["JWT:Key"]));
+            var credentials = new SigningCredentials(securityKey, SecurityAlgorithms.HmacSha256);
+
+            var claims = new[]
+            {
+                new Claim(ClaimTypes.NameIdentifier, user.Id.ToString()),
+                new Claim(ClaimTypes.Name, user.UserName),            
+                new Claim(ClaimTypes.Role, user.Role.ToString()),         
+                new Claim(JwtRegisteredClaimNames.Jti, Guid.NewGuid().ToString()) 
+            };
+
+            var token = new JwtSecurityToken(
+                issuer: _config["JWT:Issuer"],
+                audience: _config["JWT:Audience"],
+                claims: claims,
+                expires: DateTime.Now.AddMinutes(60),
+                signingCredentials: credentials);
+
+            return new JwtSecurityTokenHandler().WriteToken(token);
+        }
+    }
+}
