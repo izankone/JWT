@@ -3,20 +3,16 @@ using Microsoft.IdentityModel.Tokens;
 using PetPalApp.Domain.DTO;
 using System.IdentityModel.Tokens.Jwt;
 using System.Security.Claims;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
 
 namespace PetPalApp.Business.Services
 {
-    public class AuthService : IAuthService
+    public class AuthService(IConfiguration config, IRepositoryGeneric<User> userRepository) : IAuthService
     {
-        private readonly IConfiguration _config;
-        private readonly IRepositoryGeneric<User> _userRepository; // Usando tu repositorio
-
-        public AuthService(IConfiguration config, IRepositoryGeneric<User> userRepository)
-        {
-            _config = config;
-            _userRepository = userRepository;
-        }
+        private readonly IConfiguration _config = config;
+        private readonly IRepositoryGeneric<User> _userRepository = userRepository; // Usando tu repositorio
+        private X509Certificate2 securityKey;
 
         public User Authenticate(UserLoginDTO login)
         {
@@ -49,5 +45,10 @@ namespace PetPalApp.Business.Services
 
             return new JwtSecurityTokenHandler().WriteToken(token);
         }
+    }
+
+    internal interface IRepositoryGeneric<T>
+    {
+        object GetAllEntities();
     }
 }

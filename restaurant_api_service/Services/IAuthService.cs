@@ -1,5 +1,4 @@
-using PetPalApp.Domain.DTO;
-using PetPalApp.Domain.Entities; // Ajusta según tu namespace de User
+using RestauranteAPI.DTO;
 
 namespace PetPalApp.Business.Services
 {

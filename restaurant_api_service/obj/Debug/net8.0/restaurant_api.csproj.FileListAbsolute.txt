@@ -1,0 +1,8 @@
+C:\Users\S2-PC00\Documents\GitHub\JWT\restaurant_api_service\obj\Debug\net8.0\restaurant_api.csproj.AssemblyReference.cache
+C:\Users\S2-PC00\Documents\GitHub\JWT\restaurant_api_service\obj\Debug\net8.0\restaurant_api.GeneratedMSBuildEditorConfig.editorconfig
+C:\Users\S2-PC00\Documents\GitHub\JWT\restaurant_api_service\obj\Debug\net8.0\restaurant_api.AssemblyInfoInputs.cache
+C:\Users\S2-PC00\Documents\GitHub\JWT\restaurant_api_service\obj\Debug\net8.0\restaurant_api.AssemblyInfo.cs
+C:\Users\S2-PC00\Documents\GitHub\JWT\restaurant_api_service\obj\Debug\net8.0\restaurant_api.csproj.CoreCompileInputs.cache
+C:\Users\S2-PC00\Documents\GitHub\JWT\restaurant_api_service\obj\Debug\net8.0\restaurant_api.MvcApplicationPartsAssemblyInfo.cs
+C:\Users\S2-PC00\Documents\GitHub\JWT\restaurant_api_service\obj\Debug\net8.0\restaurant_api.MvcApplicationPartsAssemblyInfo.cache
+C:\Users\S2-PC00\Documents\GitHub\JWT\restaurant_api_service\obj\Debug\net8.0\restaurant_api.sourcelink.json

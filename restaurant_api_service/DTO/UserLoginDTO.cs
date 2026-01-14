@@ -1,4 +1,4 @@
-namespace PetPalApp.Domain.DTO
+namespace RestauranteAPI.DTO
 {
     public class UserLoginDTO
     {

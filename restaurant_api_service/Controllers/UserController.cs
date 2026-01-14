@@ -1,3 +1,6 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+
 [Authorize] // Requiere token para todo el controlador
 [ApiController]
 [Route("api/[controller]")]
